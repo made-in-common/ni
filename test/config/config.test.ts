@@ -13,6 +13,17 @@ vi.mock('../../src/detect', () => ({
   detect: vi.fn(),
 }))
 
+it('uses the configured fallback without detecting the package manager twice', async () => {
+  vi.stubEnv('NI_DEFAULT_AGENT', 'bun')
+  const { detect, getCliCommand, parseNa } = await import('../../src')
+  vi.mocked(detect).mockClear().mockResolvedValueOnce(undefined)
+
+  const command = await getCliCommand(parseNa, [], { programmatic: true })
+
+  expect(detect).toHaveBeenCalledOnce()
+  expect(command?.command).toBe('bun')
+})
+
 it('has correct defaults', async () => {
   const { getConfig } = await import('../../src/config')
   const config = await getConfig()

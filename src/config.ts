@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import ini from 'ini'
-import { detect } from './detect'
 
 const customRcPath = process.env.NI_CONFIG_FILE
 
@@ -117,10 +116,6 @@ export async function getConfig(): Promise<Config> {
 
     if (process.env.NI_NO_LAST_COMMAND !== undefined)
       config.noLastCommand = process.env.NI_NO_LAST_COMMAND === 'true'
-
-    const agent = await detect({ programmatic: true })
-    if (agent)
-      config.defaultAgent = agent
   }
 
   return config
