@@ -95,7 +95,13 @@ let config: Config | undefined
 
 export async function getConfig(): Promise<Config> {
   if (!config) {
-    config = { ...defaultConfig, ...fs.existsSync(rcPath) ? readRcFile(rcPath) : null }
+    let rcConfig: Partial<Config> | null = null
+    if (fs.existsSync(rcPath))
+      rcConfig = readRcFile(rcPath)
+    else if (customRcPath)
+      console.warn(`[ni] NI_CONFIG_FILE not found: ${customRcPath}`)
+
+    config = { ...defaultConfig, ...rcConfig }
 
     if (process.env.NI_DEFAULT_AGENT)
       config.defaultAgent = process.env.NI_DEFAULT_AGENT as Agent
