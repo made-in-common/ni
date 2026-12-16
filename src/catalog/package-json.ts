@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 
 export function detectIndent(content: string): string {
-  const match = content.match(/^(\s+)"/m)
+  const match = content.match(/^([ \t]+)"/m)
   return match?.[1] ?? '  '
 }
 

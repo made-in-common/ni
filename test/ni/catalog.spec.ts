@@ -1,7 +1,10 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { bunCatalogProvider } from '../../src/catalog/bun'
+import { detectIndent, updatePackageJsonCatalogRefs } from '../../src/catalog/package-json'
 import { pnpmCatalogProvider } from '../../src/catalog/pnpm'
 import { getCatalogRef } from '../../src/catalog/types'
 
@@ -150,5 +153,32 @@ describe('bunCatalogProvider.findPackage', () => {
     const result = bunCatalogProvider.findPackage(config, 'react')
     expect(result).not.toBeUndefined()
     expect(result!.name).toBe('default')
+  })
+})
+
+describe('detectIndent', () => {
+  it('detects spaces and tabs without capturing CRLF line breaks', () => {
+    expect(detectIndent('{\r\n  "name": "pkg"\r\n}\r\n')).toBe('  ')
+    expect(detectIndent('{\r\n\t"name": "pkg"\r\n}\r\n')).toBe('\t')
+    expect(detectIndent('{\n    "name": "pkg"\n}\n')).toBe('    ')
+    expect(detectIndent('{"name":"pkg"}')).toBe('  ')
+  })
+
+  it('does not add extra blank lines when updating CRLF package.json', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ni-catalog-crlf-'))
+    try {
+      const pkgPath = join(dir, 'package.json')
+      writeFileSync(pkgPath, '{\r\n  "name": "demo",\r\n  "devDependencies": {}\r\n}\r\n')
+
+      updatePackageJsonCatalogRefs(pkgPath, [{ name: 'is-number', catalogRef: 'catalog:' }], 'devDependencies')
+
+      const updated = readFileSync(pkgPath, 'utf-8')
+      expect(updated).toBe(
+        '{\n  "name": "demo",\n  "devDependencies": {\n    "is-number": "catalog:"\n  }\n}\n',
+      )
+    }
+    finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
