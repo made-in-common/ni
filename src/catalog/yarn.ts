@@ -70,7 +70,10 @@ export const yarnCatalogProvider: CatalogProvider = {
       existing.packages[pkgName] = version
     }
     else {
-      config.catalogs.push({ name: catalogName, packages: { [pkgName]: version } })
+      config.catalogs.push({
+        name: catalogName,
+        packages: { [pkgName]: version },
+      })
     }
   },
 }

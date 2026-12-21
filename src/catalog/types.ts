@@ -17,5 +17,7 @@ export interface CatalogProvider {
 }
 
 export function getCatalogRef(catalogName: string): string {
-  return catalogName === 'default' ? 'catalog:' : `catalog:${catalogName}`
+  return catalogName === 'default'
+    ? 'catalog:'
+    : `catalog:${catalogName}`
 }

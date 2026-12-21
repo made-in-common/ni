@@ -43,7 +43,19 @@ describe('parsePackageSpec', () => {
 })
 
 describe('isVerbatimSpec', () => {
-  const verbatim = ['0.28.1', 'v1.2.3', '^1.2', '~1', '>=1.2.3', '<2', '*', 'x', 'npm:vue@2.7.16', 'workspace:*', 'file:../pkg']
+  const verbatim = [
+    '0.28.1',
+    'v1.2.3',
+    '^1.2',
+    '~1',
+    '>=1.2.3',
+    '<2',
+    '*',
+    'x',
+    'npm:vue@2.7.16',
+    'workspace:*',
+    'file:../pkg',
+  ]
   it.each(verbatim)('keeps %s as typed', (spec) => {
     expect(isVerbatimSpec(spec)).toBe(true)
   })

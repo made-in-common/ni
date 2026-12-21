@@ -63,7 +63,12 @@ describe('updatePackageJsonCatalogRefs - alphabetical sorting', () => {
     ], 'dependencies')
 
     const pkg = readJson(filePath)
-    expect(Object.keys(pkg)).toEqual(['name', 'version', 'scripts', 'dependencies'])
+    expect(Object.keys(pkg)).toEqual([
+      'name',
+      'version',
+      'scripts',
+      'dependencies',
+    ])
     expect(Object.keys(pkg.scripts)).toEqual(['build', 'dev', 'test'])
   })
 })

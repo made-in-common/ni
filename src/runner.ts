@@ -121,7 +121,10 @@ export async function run(fn: Runner, args: string[], options: DetectOptions & R
   if (args.length === 1 && (args[0]?.toLowerCase() === '-v' || args[0] === '--version')) {
     const getCmd = (a: Agent) => AGENTS.includes(a)
       ? getCommand(a, 'agent', ['-v'])
-      : { command: a, args: ['-v'] }
+      : {
+          command: a,
+          args: ['-v'],
+        }
     const xVersionOptions = {
       nodeOptions: {
         cwd,
@@ -132,7 +135,9 @@ export async function run(fn: Runner, args: string[], options: DetectOptions & R
       const { command, args } = getCmd(a as Agent)
       return x(command, args, xVersionOptions)
         .then(e => e.stdout)
-        .then(e => e.startsWith('v') ? e : `v${e}`)
+        .then(e => e.startsWith('v')
+          ? e
+          : `v${e}`)
     }
     const globalAgentPromise = getGlobalAgent()
     const globalAgentVersionPromise = globalAgentPromise.then(getV)

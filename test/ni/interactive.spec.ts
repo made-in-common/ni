@@ -125,7 +125,9 @@ describe('interactive mode - Ctrl+C cancellation', () => {
   it('should exit gracefully when user cancels installation mode selection with Ctrl+C', async () => {
     vi.mocked(prompts)
       .mockResolvedValueOnce({ pattern: 'react' }) // First prompt: search pattern
-      .mockResolvedValueOnce({ dependency: { name: 'react', value: 'react' } }) // Second prompt: select package
+      .mockResolvedValueOnce({
+        dependency: { name: 'react', value: 'react' },
+      }) // Second prompt: select package
       .mockResolvedValueOnce({ mode: undefined }) // Third prompt: cancelled with Ctrl+C
 
     vi.mocked(fetchNpmPackages).mockResolvedValue([

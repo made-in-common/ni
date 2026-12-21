@@ -9,15 +9,25 @@ export interface PackageSpec {
 
 // Scoped packages start with `@`, so the separator is the *next* `@`.
 export function parsePackageSpec(raw: string): PackageSpec {
-  const separator = raw.indexOf('@', raw.startsWith('@') ? 1 : 0)
+  const separator = raw.indexOf('@', raw.startsWith('@')
+    ? 1
+    : 0)
   if (separator <= 0)
     return { raw, name: raw }
 
   const spec = raw.slice(separator + 1)
-  if (!spec)
-    return { raw, name: raw.slice(0, separator) }
+  if (!spec) {
+    return {
+      raw,
+      name: raw.slice(0, separator),
+    }
+  }
 
-  return { raw, name: raw.slice(0, separator), spec }
+  return {
+    raw,
+    name: raw.slice(0, separator),
+    spec,
+  }
 }
 
 const SEMVER_RANGE_RE = /^\s*(?:(?:\|\||[~^=]|[<>]=?)\s*)?v?\d/

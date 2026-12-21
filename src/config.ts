@@ -84,7 +84,9 @@ function readRcFile(path: string): Partial<Config> {
 
     const suggestion = suggestKey(key)
     console.warn(
-      `[ni] unknown option "${key}" in ${path}${suggestion ? ` (did you mean "${suggestion}"?)` : ''}`,
+      `[ni] unknown option "${key}" in ${path}${suggestion
+        ? ` (did you mean "${suggestion}"?)`
+        : ''}`,
     )
   }
 
@@ -95,7 +97,12 @@ let config: Config | undefined
 
 export async function getConfig(): Promise<Config> {
   if (!config) {
-    config = { ...defaultConfig, ...fs.existsSync(rcPath) ? readRcFile(rcPath) : null }
+    config = {
+      ...defaultConfig,
+      ...fs.existsSync(rcPath)
+        ? readRcFile(rcPath)
+        : null,
+    }
 
     if (process.env.NI_DEFAULT_AGENT)
       config.defaultAgent = process.env.NI_DEFAULT_AGENT as Agent

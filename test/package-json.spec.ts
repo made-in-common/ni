@@ -132,7 +132,9 @@ describe('getPackageJSON', () => {
 
 describe('withPackageRoot', () => {
   it('points cwd at the closest package root', async () => {
-    const root = await withManifest(JSON.stringify({ scripts: { dev: 'vite' } }))
+    const root = await withManifest(JSON.stringify({
+      scripts: { dev: 'vite' },
+    }))
     const nested = path.join(root, 'src', 'components')
     await fs.mkdir(nested, { recursive: true })
     const original = { programmatic: true, cwd: nested }

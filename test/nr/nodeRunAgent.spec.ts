@@ -28,14 +28,44 @@ beforeEach(() => {
   vi.stubEnv('NI_RUN_AGENT', 'node')
 })
 
-it('empty', supportsNodeRun ? _('', { command: 'node', args: ['--run', 'start'] }) : expectError(''))
+it('empty', supportsNodeRun
+  ? _('', {
+      command: 'node',
+      args: ['--run', 'start'],
+    })
+  : expectError(''))
 
-it('if-present', supportsNodeRun ? _('test --if-present', { command: 'node', args: ['--run', 'test'] }) : expectError('test --if-present'))
+it('if-present', supportsNodeRun
+  ? _('test --if-present', {
+      command: 'node',
+      args: ['--run', 'test'],
+    })
+  : expectError('test --if-present'))
 
-it('script', supportsNodeRun ? _('dev', { command: 'node', args: ['--run', 'dev'] }) : expectError('dev'))
+it('script', supportsNodeRun
+  ? _('dev', {
+      command: 'node',
+      args: ['--run', 'dev'],
+    })
+  : expectError('dev'))
 
-it('leading monorepo flag is stripped', supportsNodeRun ? _('-p dev', { command: 'node', args: ['--run', 'dev'] }) : expectError('-p dev'))
+it('leading monorepo flag is stripped', supportsNodeRun
+  ? _('-p dev', {
+      command: 'node',
+      args: ['--run', 'dev'],
+    })
+  : expectError('-p dev'))
 
-it('script with arguments', supportsNodeRun ? _('build --watch -o', { command: 'node', args: ['--run', 'build', '--watch', '-o'] }) : expectError('build --watch -o'))
+it('script with arguments', supportsNodeRun
+  ? _('build --watch -o', {
+      command: 'node',
+      args: ['--run', 'build', '--watch', '-o'],
+    })
+  : expectError('build --watch -o'))
 
-it('colon', supportsNodeRun ? _('build:dev', { command: 'node', args: ['--run', 'build:dev'] }) : expectError('build:dev'))
+it('colon', supportsNodeRun
+  ? _('build:dev', {
+      command: 'node',
+      args: ['--run', 'build:dev'],
+    })
+  : expectError('build:dev'))

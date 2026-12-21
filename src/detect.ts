@@ -70,7 +70,9 @@ export async function detect({ autoInstall, programmatic, cwd }: DetectOptions =
     const installPackage = INSTALL_PACKAGES[name] ?? name
     await x(
       'npm',
-      ['i', '-g', `${installPackage}${version ? `@${version}` : ''}`],
+      ['i', '-g', `${installPackage}${version
+        ? `@${version}`
+        : ''}`],
       {
         nodeOptions: {
           stdio: 'inherit',
