@@ -5,15 +5,10 @@ export function detectIndent(content: string): string {
   return match?.[1] ?? '  '
 }
 
-export function detectEol(content: string): string {
-  return content.includes('\r\n') ? '\r\n' : '\n'
-}
-
 export function formatPackageJson(data: unknown, originalContent: string): string {
   const indent = detectIndent(originalContent)
-  const eol = detectEol(originalContent)
   const serialized = `${JSON.stringify(data, null, indent)}\n`
-  return eol === '\n' ? serialized : serialized.replaceAll('\n', eol)
+  return originalContent.includes('\r\n') ? serialized.replaceAll('\n', '\r\n') : serialized
 }
 
 export type DepType = 'dependencies' | 'devDependencies' | 'peerDependencies'
