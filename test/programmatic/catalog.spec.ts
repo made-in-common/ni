@@ -493,6 +493,19 @@ describe('catalog handler - existing-only mode', () => {
     expect(rootPkg.dependencies.react).toBe('catalog:')
     expect(rootPkg.workspaces.catalog.lodash).toBeUndefined()
   })
+
+  it('preserves version specifier for skipped packages', async () => {
+    const { getCatalog } = await import('../../src/config')
+    vi.mocked(getCatalog).mockResolvedValueOnce('existing')
+
+    const cwd = await createTempDir('pnpm')
+    const { handleCatalogInstall } = await import('../../src/catalog/handler')
+
+    const result = await handleCatalogInstall('pnpm', ['react', 'lodash@4.17.21'], { cwd, programmatic: true })
+
+    expect(result).toBeDefined()
+    expect(result!.args).toContain('lodash@4.17.21')
+  })
 })
 
 describe('catalog handler - versioned specifiers', () => {
