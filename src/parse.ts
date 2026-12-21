@@ -25,15 +25,24 @@ export function getCommand(
 
 export const parseNi = <Runner>((agent, args, ctx) => {
   // bun use `-d` instead of `-D`, #90
-  if (agent === 'bun')
-    args = args.map(i => i === '-D' ? '-d' : i)
+  if (agent === 'bun') {
+    args = args.map(i => i === '-D'
+      ? '-d'
+      : i)
+  }
 
   // npm use `--omit=dev` instead of `--production`
-  if (agent === 'npm')
-    args = args.map(i => i === '-P' ? '--omit=dev' : i)
+  if (agent === 'npm') {
+    args = args.map(i => i === '-P'
+      ? '--omit=dev'
+      : i)
+  }
 
-  if (args.includes('-P'))
-    args = args.map(i => i === '-P' ? '--production' : i)
+  if (args.includes('-P')) {
+    args = args.map(i => i === '-P'
+      ? '--production'
+      : i)
+  }
 
   if (args.includes('-g'))
     return getCommand(agent, 'global', exclude(args, '-g'))
@@ -94,7 +103,9 @@ export const parseNr = <Runner>(async (agent, args, ctx) => {
   }
   args = processedArgs
 
-  const cmd = runWithNode ? { command: 'node', args } : getCommand(agent, 'run', args)
+  const cmd = runWithNode
+    ? { command: 'node', args }
+    : getCommand(agent, 'run', args)
 
   if (ctx?.cwd)
     cmd.cwd = ctx.cwd
@@ -120,12 +131,18 @@ export const parseNd = <Runner>((agent, args) => {
   // https://pnpm.io/cli/dedupe#--check
   // https://nubjs.com/docs/install#nub-dedupe
   // https://aube.jdx.dev/cli/dedupe
-  if (agent === 'pnpm' || agent === 'nub' || agent === 'aube')
-    args = args.map(i => i === '-c' ? '--check' : i)
+  if (agent === 'pnpm' || agent === 'nub' || agent === 'aube') {
+    args = args.map(i => i === '-c'
+      ? '--check'
+      : i)
+  }
 
   // https://docs.npmjs.com/cli/v11/commands/npm-dedupe#dry-run
-  if (agent === 'npm')
-    args = args.map(i => i === '-c' ? '--dry-run' : i)
+  if (agent === 'npm') {
+    args = args.map(i => i === '-c'
+      ? '--dry-run'
+      : i)
+  }
 
   return getCommand(agent, 'dedupe', args)
 })
@@ -153,5 +170,7 @@ export function serializeCommand(command?: ResolvedCommand) {
     return undefined
   if (command.args.length === 0)
     return command.command
-  return `${command.command} ${command.args.map(i => i.includes(' ') ? `"${i}"` : i).join(' ')}`
+  return `${command.command} ${command.args.map(i => i.includes(' ')
+    ? `"${i}"`
+    : i).join(' ')}`
 }

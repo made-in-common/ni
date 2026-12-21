@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import os from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterAll, beforeEach, expect, it, vi } from 'vitest'
 
 const root = fs.mkdtempSync(join(os.tmpdir(), 'ni-warn-'))
@@ -98,5 +98,41 @@ it('warns when the config file cannot be read', async () => {
 
   expect(warn).toHaveBeenCalledTimes(1)
   expect(warn.mock.calls[0][0]).toContain(path)
+  expect(config.defaultAgent).toBe('prompt')
+})
+
+it('warns once when NI_CONFIG_FILE points to a missing file', async () => {
+  const path = join(root, 'missing.nirc')
+  vi.stubEnv('NI_CONFIG_FILE', path)
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+  await getConfig()
+
+  expect(warn).toHaveBeenCalledExactlyOnceWith(`[ni] NI_CONFIG_FILE points to ${path}, which does not exist`)
+  expect(config.defaultAgent).toBe('prompt')
+})
+
+it('resolves relative NI_CONFIG_FILE paths against cwd in the warning', async () => {
+  vi.stubEnv('NI_CONFIG_FILE', 'missing-relative.nirc')
+
+  const { getConfig } = await import('../../src/config')
+  await getConfig()
+
+  expect(warn).toHaveBeenCalledExactlyOnceWith(
+    `[ni] NI_CONFIG_FILE points to ${resolve('missing-relative.nirc')}, which does not exist`,
+  )
+})
+
+it('stays quiet when NI_CONFIG_FILE is unset and default .nirc is missing', async () => {
+  const emptyHome = join(root, 'empty-home')
+  vi.stubEnv('NI_CONFIG_FILE', undefined)
+  vi.stubEnv('HOME', emptyHome)
+  vi.stubEnv('USERPROFILE', emptyHome)
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+
+  expect(warn).not.toHaveBeenCalled()
   expect(config.defaultAgent).toBe('prompt')
 })

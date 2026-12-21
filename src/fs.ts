@@ -45,7 +45,12 @@ export function findClosestPackageJson(cwd: string): string | null {
 export function withPackageRoot(ctx?: RunnerContext): RunnerContext {
   const cwd = ctx?.cwd ?? process.cwd()
   const pkg = findClosestPackageJson(cwd)
-  return { ...ctx, cwd: pkg ? dirname(pkg) : cwd }
+  return {
+    ...ctx,
+    cwd: pkg
+      ? dirname(pkg)
+      : cwd,
+  }
 }
 
 export function getPackageJSON(ctx?: RunnerContext): any {

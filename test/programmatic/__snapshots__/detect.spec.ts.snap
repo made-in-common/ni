@@ -18,6 +18,8 @@ exports[`lockfile > pnpm-rush 1`] = `"pnpm-rush"`;
 
 exports[`lockfile > unknown 1`] = `undefined`;
 
+exports[`lockfile > upm 1`] = `"upm"`;
+
 exports[`lockfile > yarn 1`] = `"yarn"`;
 
 exports[`lockfile > yarn@berry 1`] = `"yarn"`;
@@ -39,6 +41,8 @@ exports[`packager > pnpm@6 1`] = `"pnpm@6"`;
 exports[`packager > pnpm-rush 1`] = `"pnpm-rush"`;
 
 exports[`packager > unknown 1`] = `undefined`;
+
+exports[`packager > upm 1`] = `"upm"`;
 
 exports[`packager > yarn 1`] = `"yarn"`;
 

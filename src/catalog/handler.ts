@@ -122,14 +122,17 @@ export async function handleCatalogInstall(
         // eslint-disable-next-line no-console
         console.log(`${styleText('green', '✓')} ${styleText('cyan', pkg.raw)} ${styleText('dim', note)}`)
       }
-      catalogEntries.push({ name: pkg.name, catalogRef: getCatalogRef(existing.name) })
+      catalogEntries.push({
+        name: pkg.name,
+        catalogRef: getCatalogRef(existing.name),
+      })
       continue
     }
 
     // `existing` mode: catalogs are only reused, never extended. Anything not
     // already cataloged is installed normally.
     if (catalogEnabled === 'existing') {
-      skippedPackages.push(pkg)
+      skippedPackages.push(pkg.raw)
       continue
     }
 
@@ -159,7 +162,10 @@ export async function handleCatalogInstall(
         // eslint-disable-next-line no-console
         console.log(`${styleText('green', '+')} ${styleText('cyan', pkg.name)} ${styleText('dim', `→ ${catalogName} catalog (${version})`)}`)
       }
-      catalogEntries.push({ name: pkg.name, catalogRef: getCatalogRef(catalogName) })
+      catalogEntries.push({
+        name: pkg.name,
+        catalogRef: getCatalogRef(catalogName),
+      })
     }
     else {
       // Not cataloged: hand the untouched argument back to the agent.
@@ -193,8 +199,15 @@ export async function handleCatalogInstall(
   // If some packages were skipped, add them normally alongside install
   if (skippedPackages.length > 0) {
     // bun uses `-d` instead of `-D`, #90
-    const addFlags = agent === 'bun' ? flags.map(f => f === '-D' ? '-d' : f) : flags
-    return getCommand(agent, 'add', [...skippedPackages, ...addFlags])
+    const addFlags = agent === 'bun'
+      ? flags.map(f => f === '-D'
+          ? '-d'
+          : f)
+      : flags
+    return getCommand(agent, 'add', [
+      ...skippedPackages,
+      ...addFlags,
+    ])
   }
 
   // All packages handled via catalogs, just run install

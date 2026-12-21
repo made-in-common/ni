@@ -3,7 +3,7 @@ import type { Runner } from '../../src'
 import fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { AGENTS, parseNa, parseNi, parseNlx, parseNun, parseNup, runCli } from '../../src'
 
@@ -14,7 +14,12 @@ vi.mock('tinyexec', async (importOriginal) => {
     x: (cmd: string, args?: string[]) => {
       // break execution flow for easier snapshotting
       // eslint-disable-next-line no-throw-literal
-      throw { command: [cmd, ...(args ?? [])].join(' ') }
+      throw {
+        command: [
+          cmd,
+          ...(args ?? []),
+        ].join(' '),
+      }
     },
   }
 })
@@ -90,7 +95,7 @@ fixtures.forEach(fixture => describe(fixture, () => agents.forEach(agent => desc
   it('nun foo', runCliTest(fixture, agent, parseNun, ['foo']))
   it('nun -g foo', runCliTest(fixture, agent, parseNun, ['-g', 'foo']))
 
-  it('no logs', () => {
+  afterEach(() => {
     expect(basicLog).not.toHaveBeenCalled()
     expect(warnLog).not.toHaveBeenCalled()
     expect(errorLog).not.toHaveBeenCalled()
@@ -100,18 +105,14 @@ fixtures.forEach(fixture => describe(fixture, () => agents.forEach(agent => desc
 
 // https://github.com/antfu-collective/ni/issues/266
 describe('debug mode', () => {
-  beforeAll(() => basicLog.mockClear())
+  it('should return command results in plain text format', async () => {
+    await runCliTest('lockfile', 'npm', parseNi, ['@antfu/ni', '?'])()
 
-  it('ni', runCliTest('lockfile', 'npm', parseNi, ['@antfu/ni', '?']))
-  it('should return command results in plain text format', () => {
     expect(basicLog).toHaveBeenCalled()
-
     expect(basicLog.mock.calls[0][0]).toMatchSnapshot()
   })
 
   it('quotes arguments with spaces', async () => {
-    basicLog.mockClear()
-
     await runCliTest('lockfile', 'pnpm', parseNi, ['pkg with space', '?'])()
 
     expect(basicLog.mock.calls[0][0]).toBe('pnpm add "pkg with space"')

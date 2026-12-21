@@ -64,9 +64,9 @@ exports[`lockfile > deno > ni -g foo 1`] = `"npm i -g foo"`;
 
 exports[`lockfile > deno > ni 1`] = `"deno install"`;
 
-exports[`lockfile > deno > ni foo -D 1`] = `"deno add foo -D"`;
+exports[`lockfile > deno > ni foo -D 1`] = `"deno add npm:foo -D"`;
 
-exports[`lockfile > deno > ni foo 1`] = `"deno add foo"`;
+exports[`lockfile > deno > ni foo 1`] = `"deno add npm:foo"`;
 
 exports[`lockfile > deno > nlx --local 1`] = `"deno task --eval foo"`;
 
@@ -236,6 +236,32 @@ exports[`lockfile > unknown > nup -i 1`] = `"Command "upgrade-interactive" is no
 
 exports[`lockfile > unknown > nup 1`] = `"npm update"`;
 
+exports[`lockfile > upm > na 1`] = `"upm"`;
+
+exports[`lockfile > upm > na run foo 1`] = `"upm run foo"`;
+
+exports[`lockfile > upm > ni --frozen 1`] = `"upm install --frozen-lockfile"`;
+
+exports[`lockfile > upm > ni -g foo 1`] = `"npm i -g foo"`;
+
+exports[`lockfile > upm > ni 1`] = `"upm install"`;
+
+exports[`lockfile > upm > ni foo -D 1`] = `"upm add foo -D"`;
+
+exports[`lockfile > upm > ni foo 1`] = `"upm add foo"`;
+
+exports[`lockfile > upm > nlx --local 1`] = `"upm exec foo"`;
+
+exports[`lockfile > upm > nlx 1`] = `"upx foo"`;
+
+exports[`lockfile > upm > nun -g foo 1`] = `"npm uninstall -g foo"`;
+
+exports[`lockfile > upm > nun foo 1`] = `"upm remove foo"`;
+
+exports[`lockfile > upm > nup -i 1`] = `"Command "upgrade-interactive" is not support by agent "upm""`;
+
+exports[`lockfile > upm > nup 1`] = `"Command "upgrade" is not support by agent "upm""`;
+
 exports[`lockfile > yarn > na 1`] = `"yarn"`;
 
 exports[`lockfile > yarn > na run foo 1`] = `"yarn run foo"`;
@@ -350,9 +376,9 @@ exports[`packager > deno > ni -g foo 1`] = `"npm i -g foo"`;
 
 exports[`packager > deno > ni 1`] = `"deno install"`;
 
-exports[`packager > deno > ni foo -D 1`] = `"deno add foo -D"`;
+exports[`packager > deno > ni foo -D 1`] = `"deno add npm:foo -D"`;
 
-exports[`packager > deno > ni foo 1`] = `"deno add foo"`;
+exports[`packager > deno > ni foo 1`] = `"deno add npm:foo"`;
 
 exports[`packager > deno > nlx --local 1`] = `"deno task --eval foo"`;
 
@@ -521,6 +547,32 @@ exports[`packager > unknown > nun foo 1`] = `"npm uninstall foo"`;
 exports[`packager > unknown > nup -i 1`] = `"Command "upgrade-interactive" is not support by agent "npm""`;
 
 exports[`packager > unknown > nup 1`] = `"npm update"`;
+
+exports[`packager > upm > na 1`] = `"upm"`;
+
+exports[`packager > upm > na run foo 1`] = `"upm run foo"`;
+
+exports[`packager > upm > ni --frozen 1`] = `"upm install --frozen-lockfile"`;
+
+exports[`packager > upm > ni -g foo 1`] = `"npm i -g foo"`;
+
+exports[`packager > upm > ni 1`] = `"upm install"`;
+
+exports[`packager > upm > ni foo -D 1`] = `"upm add foo -D"`;
+
+exports[`packager > upm > ni foo 1`] = `"upm add foo"`;
+
+exports[`packager > upm > nlx --local 1`] = `"upm exec foo"`;
+
+exports[`packager > upm > nlx 1`] = `"upx foo"`;
+
+exports[`packager > upm > nun -g foo 1`] = `"npm uninstall -g foo"`;
+
+exports[`packager > upm > nun foo 1`] = `"upm remove foo"`;
+
+exports[`packager > upm > nup -i 1`] = `"Command "upgrade-interactive" is not support by agent "upm""`;
+
+exports[`packager > upm > nup 1`] = `"Command "upgrade" is not support by agent "upm""`;
 
 exports[`packager > yarn > na 1`] = `"yarn"`;
 

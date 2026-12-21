@@ -26,7 +26,9 @@ export interface PromptSelectCatalogOptions {
 }
 
 function previousLabel(catalogName: string | undefined): string {
-  return catalogName === undefined ? 'skip' : catalogName
+  return catalogName === undefined
+    ? 'skip'
+    : catalogName
 }
 
 export async function promptSelectCatalog(
@@ -74,8 +76,14 @@ export async function promptSelectCatalog(
     choices: [
       ...shortcutChoices,
       ...catalogChoices,
-      { title: styleText('dim', 'create new catalog'), value: CREATE_NEW },
-      { title: styleText('dim', 'skip (install without catalog)'), value: SKIP },
+      {
+        title: styleText('dim', 'create new catalog'),
+        value: CREATE_NEW,
+      },
+      {
+        title: styleText('dim', 'skip (install without catalog)'),
+        value: SKIP,
+      },
     ],
   })
 

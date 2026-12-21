@@ -48,7 +48,9 @@ vi.mock('@posva/prompts', () => ({
   default: vi.fn(async (opts: any) => {
     promptState.calls.push(opts)
     const responder = promptState.responders.shift()
-    const value = responder ? responder(opts) : undefined
+    const value = responder
+      ? responder(opts)
+      : undefined
     return { [opts.name]: value }
   }),
 }))

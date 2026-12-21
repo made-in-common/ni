@@ -16,7 +16,10 @@ runCli(async (agent, args, ctx) => {
   if ((isInteractive || isMultiple) && !isGlobal) {
     const pkg = getPackageJSON(withPackageRoot(ctx))
 
-    const allDependencies = { ...pkg.dependencies, ...pkg.devDependencies }
+    const allDependencies = {
+      ...pkg.dependencies,
+      ...pkg.devDependencies,
+    }
 
     const raw = Object.entries(allDependencies) as [string, string][]
 
