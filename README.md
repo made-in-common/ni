@@ -447,6 +447,8 @@ export NI_CATALOG="false" # disable catalog mode, "existing" to only reuse exist
 $Env:NI_CONFIG_FILE = 'C:\to\your\config\location'
 ```
 
+A relative `NI_CONFIG_FILE` path is resolved from the current working directory, not from the directory selected by `-C`.
+
 <br>
 
 ### Automatic installation
