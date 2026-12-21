@@ -35,6 +35,7 @@ it('has correct defaults', async () => {
     useSfw: false,
     catalog: true,
     noLastCommand: false,
+    lastCommand: 'shared',
   })
 })
 
@@ -51,6 +52,7 @@ it('loads .nirc', async () => {
     useSfw: true,
     catalog: true,
     noLastCommand: false,
+    lastCommand: 'shared',
   })
 })
 
@@ -69,6 +71,7 @@ it('reads environment variable config', async () => {
     useSfw: true,
     catalog: true,
     noLastCommand: false,
+    lastCommand: 'shared',
   })
 })
 
@@ -88,6 +91,61 @@ it('keeps noLastCommand false when NI_NO_LAST_COMMAND is not "true"', async () =
   const config = await getConfig()
 
   expect(config.noLastCommand).toBe(false)
+})
+
+it('reads lastCommand from .nirc', async () => {
+  vi.stubEnv('NI_CONFIG_FILE', join(__dirname, './.nirc-last-command'))
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+
+  expect(config.lastCommand).toBe('terminal')
+})
+
+it('reads lastCommand from NI_LAST_COMMAND', async () => {
+  vi.stubEnv('NI_LAST_COMMAND', 'terminal')
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+
+  expect(config.lastCommand).toBe('terminal')
+})
+
+it('ignores an unknown NI_LAST_COMMAND value', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.stubEnv('NI_LAST_COMMAND', 'terminals')
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+
+  expect(config.lastCommand).toBe('shared')
+  expect(warn).toHaveBeenCalledOnce()
+  expect(warn.mock.calls[0][0]).toContain('NI_LAST_COMMAND')
+  warn.mockRestore()
+})
+
+it('warns instead of crashing on a non-string lastCommand in .nirc', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.stubEnv('NI_CONFIG_FILE', join(__dirname, './.nirc-last-command-section'))
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+
+  expect(config.lastCommand).toBe('shared')
+  expect(warn).toHaveBeenCalledOnce()
+  expect(warn.mock.calls[0][0]).toContain('lastCommand')
+  warn.mockRestore()
+})
+
+it('keeps noLastCommand independent from lastCommand', async () => {
+  vi.stubEnv('NI_NO_LAST_COMMAND', 'true')
+  vi.stubEnv('NI_LAST_COMMAND', 'terminal')
+
+  const { getConfig } = await import('../../src/config')
+  const config = await getConfig()
+
+  expect(config.noLastCommand).toBe(true)
+  expect(config.lastCommand).toBe('terminal')
 })
 
 it('reads catalog=existing from .nirc', async () => {
