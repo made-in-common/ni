@@ -2,7 +2,7 @@ import type { MockInstance } from 'vitest'
 import fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AGENTS, detect } from '../../src'
 
 let basicLog: MockInstance, errorLog: MockInstance, warnLog: MockInstance, infoLog: MockInstance
@@ -39,7 +39,7 @@ fixtures.forEach(fixture => describe(fixture, () => agents.forEach((agent) => {
 
   it(agent, detectTest(fixture, agent))
 
-  it('no logs', () => {
+  afterEach(() => {
     expect(basicLog).not.toHaveBeenCalled()
     expect(warnLog).not.toHaveBeenCalled()
     expect(errorLog).not.toHaveBeenCalled()
