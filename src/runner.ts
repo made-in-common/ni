@@ -126,6 +126,7 @@ export async function run(fn: Runner, args: string[], options: DetectOptions & R
       nodeOptions: {
         cwd,
       },
+      nodePath: false,
       throwOnError: true,
     } satisfies Partial<TinyExecOptions>
     const getV = async (a: string) => {
