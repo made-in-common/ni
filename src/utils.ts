@@ -68,22 +68,25 @@ export async function writeFileSafe(
 ): Promise<boolean> {
   const temp = await openTemp()
 
-  if (temp) {
-    fs.writeFile(temp.path, data)
-      .then(() => {
-        const directory = dirname(path)
-        if (!existsSync(directory))
-          fs.mkdir(directory, { recursive: true })
+  if (!temp)
+    return false
 
-        return fs.rename(temp.path, path)
-          .then(() => true)
-          .catch(() => false)
-      })
-      .catch(() => false)
-      .finally(temp.cleanup)
+  try {
+    await fs.writeFile(temp.path, data)
+
+    const directory = dirname(path)
+    if (!existsSync(directory))
+      await fs.mkdir(directory, { recursive: true })
+
+    await fs.rename(temp.path, path)
+    return true
   }
-
-  return false
+  catch {
+    return false
+  }
+  finally {
+    temp.cleanup()
+  }
 }
 
 export function limitText(text: string, maxWidth: number) {
