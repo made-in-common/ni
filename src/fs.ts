@@ -1,5 +1,6 @@
 import type { RunnerContext } from './runner'
 import fs from 'node:fs'
+import os from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import stripJsonComments from 'strip-json-comments'
@@ -37,6 +38,28 @@ export function findClosestPackageJson(cwd: string): string | null {
       return null
     dir = parent
   }
+}
+
+// Nearest config first, falling back to the one in the home directory, which is
+// how both npm and yarn layer their own configuration files.
+export function findConfigFiles(cwd: string, fileName: string): string[] {
+  const found: string[] = []
+  let dir = resolve(cwd)
+  while (true) {
+    const filePath = join(dir, fileName)
+    if (fs.existsSync(filePath))
+      found.push(filePath)
+    const parent = dirname(dir)
+    if (parent === dir)
+      break
+    dir = parent
+  }
+
+  const homeConfig = resolve(os.homedir(), fileName)
+  if (!found.includes(homeConfig) && fs.existsSync(homeConfig))
+    found.push(homeConfig)
+
+  return found
 }
 
 /**

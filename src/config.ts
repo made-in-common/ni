@@ -1,20 +1,10 @@
 import type { Agent } from 'package-manager-detector'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import ini from 'ini'
-
-const customRcPath = process.env.NI_CONFIG_FILE
-
-const home = process.platform === 'win32'
-  ? process.env.USERPROFILE
-  : process.env.HOME
-
-const defaultRcPath = path.join(home || '~/', '.nirc')
-
-const rcPath = customRcPath
-  ? path.resolve(customRcPath)
-  : defaultRcPath
+import { findConfigFiles } from './fs'
 
 interface Config {
   defaultAgent: Agent | 'prompt'
@@ -94,69 +84,94 @@ function readRcFile(path: string): Partial<Config> {
   return known as Partial<Config>
 }
 
-let config: Config | undefined
+const configCache = new Map<string, Config>()
 
-export async function getConfig(): Promise<Config> {
-  if (!config) {
-    const rcExists = fs.existsSync(rcPath)
-    if (customRcPath && !rcExists)
+export async function getConfig(cwd: string = process.cwd()): Promise<Config> {
+  const customRcPath = process.env.NI_CONFIG_FILE
+  const rcPath = customRcPath
+    ? path.resolve(customRcPath)
+    : undefined
+  const resolvedCwd = path.resolve(cwd)
+  const cacheKey = rcPath
+    ? `file:${rcPath}`
+    : `cwd:${resolvedCwd}`
+
+  const cached = configCache.get(cacheKey)
+  if (cached)
+    return cached
+
+  let fileConfig: Partial<Config> = {}
+  if (rcPath) {
+    if (fs.existsSync(rcPath))
+      fileConfig = readRcFile(rcPath)
+    else
       console.warn(`[ni] NI_CONFIG_FILE points to ${rcPath}, which does not exist`)
-
-    config = {
-      ...defaultConfig,
-      ...(rcExists
-        ? readRcFile(rcPath)
-        : null),
+  }
+  else {
+    const homeConfig = path.resolve(os.homedir(), '.nirc')
+    const rcFiles = findConfigFiles(resolvedCwd, '.nirc').reverse()
+    const homeIndex = rcFiles.indexOf(homeConfig)
+    if (homeIndex > 0) {
+      rcFiles.splice(homeIndex, 1)
+      rcFiles.unshift(homeConfig)
     }
-
-    if (process.env.NI_DEFAULT_AGENT)
-      config.defaultAgent = process.env.NI_DEFAULT_AGENT as Agent
-
-    if (process.env.NI_GLOBAL_AGENT)
-      config.globalAgent = process.env.NI_GLOBAL_AGENT as Agent
-
-    if (process.env.NI_RUN_AGENT === 'node')
-      config.runAgent = process.env.NI_RUN_AGENT
-
-    if (process.env.NI_USE_SFW !== undefined)
-      config.useSfw = process.env.NI_USE_SFW === 'true'
-
-    if (process.env.NI_CATALOG !== undefined) {
-      config.catalog = process.env.NI_CATALOG === 'existing'
-        ? 'existing'
-        : process.env.NI_CATALOG !== 'false'
-    }
-
-    if (process.env.NI_NO_LAST_COMMAND !== undefined)
-      config.noLastCommand = process.env.NI_NO_LAST_COMMAND === 'true'
+    for (const filePath of rcFiles)
+      Object.assign(fileConfig, readRcFile(filePath))
   }
 
+  const config: Config = {
+    ...defaultConfig,
+    ...fileConfig,
+  }
+
+  if (process.env.NI_DEFAULT_AGENT)
+    config.defaultAgent = process.env.NI_DEFAULT_AGENT as Agent
+
+  if (process.env.NI_GLOBAL_AGENT)
+    config.globalAgent = process.env.NI_GLOBAL_AGENT as Agent
+
+  if (process.env.NI_RUN_AGENT === 'node')
+    config.runAgent = process.env.NI_RUN_AGENT
+
+  if (process.env.NI_USE_SFW !== undefined)
+    config.useSfw = process.env.NI_USE_SFW === 'true'
+
+  if (process.env.NI_CATALOG !== undefined) {
+    config.catalog = process.env.NI_CATALOG === 'existing'
+      ? 'existing'
+      : process.env.NI_CATALOG !== 'false'
+  }
+
+  if (process.env.NI_NO_LAST_COMMAND !== undefined)
+    config.noLastCommand = process.env.NI_NO_LAST_COMMAND === 'true'
+
+  configCache.set(cacheKey, config)
   return config
 }
 
-export async function getDefaultAgent(programmatic?: boolean) {
-  const { defaultAgent } = await getConfig()
+export async function getDefaultAgent(programmatic?: boolean, cwd?: string) {
+  const { defaultAgent } = await getConfig(cwd)
   if (defaultAgent === 'prompt' && (programmatic || process.env.CI))
     return 'npm'
   return defaultAgent
 }
 
-export async function getGlobalAgent() {
-  const { globalAgent } = await getConfig()
+export async function getGlobalAgent(cwd?: string) {
+  const { globalAgent } = await getConfig(cwd)
   return globalAgent
 }
 
-export async function getRunAgent() {
-  const { runAgent } = await getConfig()
+export async function getRunAgent(cwd?: string) {
+  const { runAgent } = await getConfig(cwd)
   return runAgent
 }
 
-export async function getUseSfw() {
-  const { useSfw } = await getConfig()
+export async function getUseSfw(cwd?: string) {
+  const { useSfw } = await getConfig(cwd)
   return useSfw
 }
 
-export async function getCatalog() {
-  const { catalog } = await getConfig()
+export async function getCatalog(cwd?: string) {
+  const { catalog } = await getConfig(cwd)
   return catalog
 }

@@ -71,7 +71,7 @@ export async function handleCatalogInstall(
   args: string[],
   ctx?: RunnerContext,
 ): Promise<ExtendedResolvedCommand | undefined> {
-  const catalogEnabled = await getCatalog()
+  const catalogEnabled = await getCatalog(ctx?.cwd)
   if (!catalogEnabled)
     return undefined
 
