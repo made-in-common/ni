@@ -155,8 +155,9 @@ export const parseNun = <Runner>((agent, args) => {
 
 export const parseNlx = <Runner>((agent, args) => {
   // https://github.com/antfu-collective/ni/issues/340
-  if (args.includes('--local'))
-    return getCommand(agent, 'execute-local', exclude(args, '--local'))
+  const localIndex = args.indexOf('--local')
+  if (localIndex !== -1)
+    return getCommand(agent, 'execute-local', args.toSpliced(localIndex, 1))
 
   return getCommand(agent, 'execute', args)
 })

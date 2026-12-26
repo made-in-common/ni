@@ -261,6 +261,8 @@ nlx --local vitest
 # aube exec vitest
 ```
 
+`nlx` consumes the first `--local` flag. If the binary also needs `--local`, pass it again, as in `nlx --local wrangler d1 migrations list DB --local`.
+
 <br>
 
 ### `nup` - upgrade
