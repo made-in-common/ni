@@ -46,7 +46,7 @@ end
 complete -c nr -f -a '(_nr_completion)' -d 'package.json scripts'
 `.trim()
 
-export function getCompletionSuggestions(args: string[], ctx: RunnerContext | undefined) {
+export function getCompletionSuggestions(query: string, ctx: RunnerContext | undefined) {
   const raw = readPackageScripts(ctx)
   const fzf = new Fzf(raw, {
     selector: item => item.key,
@@ -54,7 +54,7 @@ export function getCompletionSuggestions(args: string[], ctx: RunnerContext | un
     tiebreakers: [byLengthAsc],
   })
 
-  const results = fzf.find(args[1] || '')
+  const results = fzf.find(query)
 
   return results.map(r => r.item.key)
 }

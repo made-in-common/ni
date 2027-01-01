@@ -80,7 +80,11 @@ runCli(async (agent, args, ctx) => {
       const compWords = args.slice(1)
       // Only complete the second word (nr __here__ ...)
       if (compCword === 1) {
-        const suggestions = getCompletionSuggestions(compWords, rootCtx)
+        // The bash completion script passes the current word as COMP_LINE
+        // (`COMP_LINE=$cur`). Some shells (e.g. bash 3.2 on macOS) do not
+        // populate `words` via `_get_comp_words_by_ref`, so fall back to
+        // COMP_LINE instead of filtering with an empty string.
+        const suggestions = getCompletionSuggestions(compWords[1] ?? compLine, rootCtx)
 
         // eslint-disable-next-line no-console
         console.log(suggestions.join('\n'))
@@ -88,7 +92,7 @@ runCli(async (agent, args, ctx) => {
     }
     // In other shells, return suggestions directly
     else {
-      const suggestions = getCompletionSuggestions(args, rootCtx)
+      const suggestions = getCompletionSuggestions(args[1] || '', rootCtx)
 
       // eslint-disable-next-line no-console
       console.log(suggestions.join('\n'))
